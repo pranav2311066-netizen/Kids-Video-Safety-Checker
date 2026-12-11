@@ -8,6 +8,6 @@ This extension does not collect, store, or sell personal data, and it contains n
 
 **Storage:** The extension itself stores no data. The local server saves analysis results (video ID, title, safety score and flagged frames) in a folder on your computer. You can delete this folder (`api_cache`) at any time.
 
-**Contact:** your-email@example.com
+**Contact:** pranav.2311066.srec.ac.in
 
 Last updated: December 11, 2026
