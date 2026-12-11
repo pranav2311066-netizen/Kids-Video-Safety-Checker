@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+streamlit
+pandas
+torch
+transformers
+scikit-learn
+joblib
+numpy
+pillow
+opencv-python
+yt-dlp

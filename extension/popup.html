@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Child Safety Video Checker</title>
+
+<style>
+body {
+  width: 360px;
+  margin: 0;
+  padding: 14px;
+  font: 13px/1.4 Arial, sans-serif;
+  color: #202124;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+* { box-sizing: border-box; }
+
+h1 { font-size: 16px; margin: 0 0 14px; }
+h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #5f6368;
+  margin: 15px 0 7px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #1a56db;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:disabled { background: #9aa0a6; }
+
+.muted { color: #5f6368; font-size: 11px; }
+.error { color: #c62828; margin-top: 8px; }
+
+/* Segmented toggle */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: #eef1f6;
+  border-radius: 10px;
+}
+
+.tab {
+  flex: 1;
+  width: auto;
+  padding: 9px 8px;
+  background: transparent;
+  color: #5f6368;
+  border-radius: 7px;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+
+.tab:hover { background: #e2e6ee; }
+
+.tab.active {
+  background: #fff;
+  color: #1a56db;
+  box-shadow: 0 1px 4px rgba(0,0,0,.13);
+}
+
+/* Summary stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.stat {
+  border-radius: 8px;
+  padding: 9px 4px;
+  text-align: center;
+  background: #f1f3f4;
+}
+
+.stat .num { font-size: 22px; font-weight: bold; }
+.stat .lbl { font-size: 10px; color: #5f6368; }
+
+.stat.safe { background: #e6f4ea; }
+.stat.safe .num { color: #1a7f37; }
+.stat.caution { background: #fef7e0; }
+.stat.caution .num { color: #b7791f; }
+.stat.unsafe { background: #fce8e6; }
+.stat.unsafe .num { color: #c62828; }
+
+.stackbar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #e8eaed;
+  margin: 10px 0 6px;
+}
+
+.seg.safe { background: #1a7f37; }
+.seg.caution { background: #b7791f; }
+.seg.unsafe { background: #c62828; }
+
+.chart-card {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.chart-title {
+  font-weight: bold;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+/* Donut chart */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.donut {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+  background: #e8eaed;
+}
+
+.donut-hole {
+  position: absolute;
+  inset: 25px;
+  background: #f8f9fa;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.donut-hole strong { font-size: 21px; }
+.donut-hole span { font-size: 10px; color: #5f6368; }
+
+.legend { font-size: 11px; }
+.legend div { margin: 7px 0; }
+
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+
+/* New vertical verdict chart */
+.verdict-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  height: 145px;
+  padding: 8px 8px 0;
+  border-bottom: 1px solid #dadce0;
+}
+
+.verdict-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 5px;
+}
+
+.verdict-value {
+  font-size: 11px;
+  font-weight: bold;
+  color: #5f6368;
+}
+
+.verdict-track {
+  width: 100%;
+  max-width: 48px;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  background: #e8eaed;
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+}
+
+.verdict-bar {
+  width: 100%;
+  min-height: 0;
+  border-radius: 6px 6px 0 0;
+  transition: height .3s;
+}
+
+.verdict-bar.safe { background: #1a7f37; }
+.verdict-bar.caution { background: #b7791f; }
+.verdict-bar.unsafe { background: #c62828; }
+
+.verdict-label {
+  font-size: 10px;
+  font-weight: bold;
+  padding: 7px 0;
+}
+
+.verdict-percent {
+  font-size: 10px;
+  color: #5f6368;
+}
+
+/* Recent checks */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.row:hover { background: #f1f3f4; }
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: #9aa0a6;
+}
+
+.dot.safe { background: #1a7f37; }
+.dot.caution { background: #b7791f; }
+.dot.unsafe { background: #c62828; }
+
+.row .title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .sc { color: #5f6368; font-size: 12px; }
+
+/* Current video */
+.verdict {
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+  color: #fff;
+}
+
+.verdict.safe { background: #1a7f37; }
+.verdict.caution { background: #b7791f; }
+.verdict.unsafe { background: #c62828; }
+.verdict .score { font-size: 23px; font-weight: bold; }
+
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0;
+}
+
+.cat .name {
+  width: 75px;
+  text-transform: capitalize;
+  font-size: 11px;
+}
+
+.cat .bar {
+  flex: 1;
+  height: 8px;
+  background: #e8eaed;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cat .bar > div { height: 100%; background: #1a56db; }
+.cat .bar > div.hot { background: #c62828; }
+
+.cat .pct {
+  width: 35px;
+  text-align: right;
+  font-size: 11px;
+}
+
+.timeline {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 55px;
+  border-bottom: 1px solid #dadce0;
+}
+
+.timeline div {
+  flex: 1;
+  background: #8ab4f8;
+  min-height: 2px;
+  cursor: pointer;
+}
+
+.timeline div.hot { background: #c62828; }
+
+.evidence {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.evidence figure { margin: 0; cursor: pointer; }
+.evidence img { width: 100%; border-radius: 4px; display: block; }
+.evidence figcaption { font-size: 10px; color: #5f6368; }
+
+.progress {
+  height: 6px;
+  background: #e8eaed;
+  border-radius: 3px;
+  margin: 8px 0 4px;
+  overflow: hidden;
+}
+
+.progress > div {
+  height: 100%;
+  width: 0;
+  background: #1a56db;
+  transition: width .3s;
+}
+
+[hidden] { display: none !important; }
+</style>
+</head>
+
+<body>
+<h1>🛡️ Child Safety Video Checker</h1>
+
+<div class="tabs" role="tablist" aria-label="Dashboard views">
+  <button class="tab active" id="tabSummary" role="tab" aria-selected="true">
+    Summary
+  </button>
+  <button class="tab" id="tabVideo" role="tab" aria-selected="false">
+    This Video
+  </button>
+</div>
+
+<div id="paneSummary">
+  <div class="error" id="statsError" hidden></div>
+
+  <div id="statsBody" hidden>
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="stTotal">0</div>
+        <div class="lbl">Checked</div>
+      </div>
+
+      <div class="stat safe">
+        <div class="num" id="stSafe">0</div>
+        <div class="lbl" id="lblSafe">Safe</div>
+      </div>
+
+      <div class="stat caution">
+        <div class="num" id="stCaution">0</div>
+        <div class="lbl" id="lblCaution">Caution</div>
+      </div>
+
+      <div class="stat unsafe">
+        <div class="num" id="stUnsafe">0</div>
+        <div class="lbl" id="lblUnsafe">Unsafe</div>
+      </div>
+    </div>
+
+    <div class="stackbar" id="stBar"></div>
+    <div class="muted" id="stToday"></div>
+
+    <div class="chart-card">
+      <div class="chart-title">Safety Distribution</div>
+
+      <div class="donut-wrap">
+        <div class="donut" id="safetyDonut">
+          <div class="donut-hole">
+            <strong id="donutTotal">0</strong>
+            <span>Videos</span>
+          </div>
+        </div>
+
+        <div class="legend" id="safetyLegend"></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Verdict Breakdown</div>
+      <div class="verdict-chart" id="verdictChart"></div>
+    </div>
+
+    <div id="stEmpty" class="muted" hidden>
+      No videos checked yet. Open a YouTube video and run a check.
+    </div>
+
+    <div id="stDetails">
+      <h2>Recently Checked</h2>
+      <div id="stRecent"></div>
+    </div>
+
+    <div class="muted" id="stModel" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="paneVideo" hidden>
+  <div id="notVideo" class="muted" hidden>
+    Open a YouTube video to analyze it.
+  </div>
+
+  <div id="controls" hidden>
+    <button id="check">Check This Video</button>
+
+    <div id="progressWrap" hidden>
+      <div class="progress">
+        <div id="progressBar"></div>
+      </div>
+      <div class="muted" id="progressMsg"></div>
+    </div>
+
+    <div class="error" id="error" hidden></div>
+
+    <div id="result" hidden>
+      <div class="verdict" id="verdict">
+        <div id="verdictText"></div>
+        <div class="score" id="score"></div>
+      </div>
+
+      <h2>Category Risk</h2>
+      <div id="cats"></div>
+
+      <h2>Frame Risk Timeline</h2>
+      <div class="timeline" id="timeline"></div>
+      <div class="muted">Click a bar to jump to that moment.</div>
+
+      <h2>Flagged Moments</h2>
+      <div class="evidence" id="evidence"></div>
+
+      <div class="muted" id="meta" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<script src="client.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

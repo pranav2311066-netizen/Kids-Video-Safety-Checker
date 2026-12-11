@@ -1,0 +1,184 @@
+#csc-badge {
+  position: fixed;
+  top: 70px;
+  right: 16px;
+  z-index: 99999;
+  padding: 7px 12px;
+  border-radius: 16px;
+  font: bold 12px Arial, sans-serif;
+  color: #fff;
+  background: #5f6368;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+#csc-badge[hidden],
+#csc-panel[hidden] {
+  display: none;
+}
+
+#csc-badge.csc-safe {
+  background: #1a7f37;
+}
+
+#csc-badge.csc-caution {
+  background: #b7791f;
+}
+
+#csc-badge.csc-unsafe {
+  background: #c62828;
+}
+
+#csc-badge.csc-busy {
+  background: #1a56db;
+}
+
+#csc-badge.csc-error {
+  background: #8b0000;
+}
+
+#csc-panel {
+  position: fixed;
+  top: 108px;
+  right: 16px;
+  z-index: 99999;
+  width: 230px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #202124;
+  font: 12px/1.5 Arial, sans-serif;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .4);
+}
+
+#csc-panel .csc-title {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+#csc-panel .csc-hint {
+  margin-top: 6px;
+  color: #5f6368;
+  font-size: 11px;
+}
+
+/* small badge on each video card (home / search pages) */
+.csc-card-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 60;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font: bold 11px Arial, sans-serif;
+  color: #fff;
+  background: #5f6368;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .45);
+  white-space: nowrap;
+}
+
+.csc-card-badge.csc-safe {
+  background: #1a7f37;
+}
+
+.csc-card-badge.csc-caution {
+  background: #b7791f;
+}
+
+.csc-card-badge.csc-unsafe {
+  background: #c62828;
+}
+
+.csc-card-badge.csc-busy {
+  background: #1a56db;
+}
+
+.csc-card-badge.csc-queued {
+  background: #5f6368;
+}
+
+.csc-card-badge.csc-error {
+  background: #8b0000;
+}
+
+/* BLUR: on list pages every video thumbnail is blurred,
+   except cards marked "csc-ok" (rated safe by the checker). */
+body.csc-blur-on :is(ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer,
+  ytd-compact-video-renderer, yt-lockup-view-model):has(a[href*="/watch?v="], a[href*="/shorts/"]):not(.csc-ok) :is(ytd-thumbnail, yt-thumbnail-view-model) :is(img, video),
+body.csc-blur-on ytd-reel-item-renderer:not(.csc-ok) img {
+  filter: blur(22px) !important;
+  transition: filter .25s ease;
+}
+
+/* NO HOVER PREVIEWS on list pages */
+body.csc-blur-on ytd-video-preview,
+body.csc-blur-on ytd-moving-thumbnail-renderer {
+  display: none !important;
+}
+
+/* FULL-SCREEN BLOCK on a video page until the video is rated safe */
+#csc-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: #0f0f0f;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 15px/1.5 Arial, sans-serif;
+}
+
+#csc-gate[hidden] {
+  display: none;
+}
+
+#csc-gate .csc-gate-box {
+  max-width: 460px;
+  padding: 28px;
+  text-align: center;
+}
+
+#csc-gate .csc-gate-icon {
+  font-size: 52px;
+  margin-bottom: 8px;
+}
+
+#csc-gate h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+#csc-gate p {
+  margin: 6px 0;
+  color: #e0e0e0;
+}
+
+#csc-gate .csc-gate-detail {
+  color: #aaa;
+  font-size: 13px;
+}
+
+#csc-gate .csc-gate-buttons {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#csc-gate button {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #3d3d3d;
+  color: #fff;
+  font: bold 13px Arial, sans-serif;
+  cursor: pointer;
+}
+
+#csc-gate button:hover {
+  background: #555;
+}
