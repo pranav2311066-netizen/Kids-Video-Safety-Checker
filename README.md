@@ -29,6 +29,8 @@ Includes:
    pip install -r requirements.txt
    ```
 
+ **Tip:** If video checks start failing, update yt-dlp: `pip install -U yt-dlp`
+
 ## Usage
 
 ### Option 1: Browser extension + local server
